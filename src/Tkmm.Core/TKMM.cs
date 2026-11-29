@@ -88,6 +88,13 @@ public static class TKMM
         }
 
         ModManager.Import(mod, profile);
+
+#if !SWITCH
+        if (ModHasRomfsLiteExFlag(mod)) {
+            Config.Shared.UseRomfslite = true;
+        }
+#endif
+
         return mod;
     }
 
@@ -222,26 +229,20 @@ public static class TKMM
 
     private static bool HasRomfsLiteExFlag(TkProfile profile)
     {
+        return profile.Mods.Any(static profileMod => profileMod.IsEnabled && ModHasRomfsLiteExFlag(profileMod.Mod));
+    }
+
+    private static bool ModHasRomfsLiteExFlag(TkMod mod)
+    {
         const string flagFileName = "romfsliteex.flag";
 
-        foreach (var profileMod in profile.Mods) {
-            if (!profileMod.IsEnabled) {
-                continue;
-            }
-
-            var extrasFolder = Path.Combine(ModManager.ModsFolderPath, profileMod.Mod.Id.ToString(), "extras");
-            if (!Directory.Exists(extrasFolder)) {
-                continue;
-            }
-
-            foreach (var file in Directory.EnumerateFiles(extrasFolder)) {
-                if (Path.GetFileName(file).Equals(flagFileName, StringComparison.OrdinalIgnoreCase)) {
-                    return true;
-                }
-            }
+        var extrasFolder = Path.Combine(ModManager.ModsFolderPath, mod.Id.ToString(), "extras");
+        if (!Directory.Exists(extrasFolder)) {
+            return false;
         }
 
-        return false;
+        return Directory.EnumerateFiles(extrasFolder)
+            .Any(static file => Path.GetFileName(file).Equals(flagFileName, StringComparison.OrdinalIgnoreCase));
     }
 
     private static IEnumerable<TkChangelog> GetMergeTargets(TkProfile? profile = null)
