@@ -305,12 +305,25 @@ public sealed partial class Config : ConfigModule<Config>
             return;
         }
 
+        var previous = _appliedMergeOutput;
+
         if (!Directory.Exists(MergeOutput) && !string.IsNullOrWhiteSpace(MergeOutput)) {
             try {
                 Directory.CreateDirectory(MergeOutput);
             }
             catch (Exception ex) {
                 TkLog.Instance.LogError(ex, "Invalid merge output: {MergeOutput}", MergeOutput);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(previous) && !string.IsNullOrWhiteSpace(MergeOutput)) {
+            try {
+                DirectoryHelper.MoveMergeOutputFolders(previous, MergeOutput);
+            }
+            catch (Exception ex) {
+                TkLog.Instance.LogError(ex,
+                    "Failed to move merge output from '{Previous}' to '{MergeOutput}'",
+                    previous, MergeOutput);
             }
         }
 

@@ -136,6 +136,35 @@ public static class DirectoryHelper
         CopyFiles(GetMergeExportFiles(source, useRomfsLite), source, output, overwrite, progress);
     }
 
+    public static void MoveMergeOutputFolders(string source, string destination)
+    {
+        string[] targets = ["exefs", "romfs", "cheats", "RomfsLiteEX", "romfslite"];
+        Directory.CreateDirectory(destination);
+
+        foreach (var name in targets) {
+            var from = Path.Combine(source, name);
+            
+            if (!Directory.Exists(from)) {
+                continue;
+            }
+
+            var to = Path.Combine(destination, name);
+
+            if (Directory.Exists(to)) {
+                var backup = Path.Combine(destination, "TKMM-backup", name);
+                Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+
+                if (Directory.Exists(backup)) {
+                    Directory.Delete(backup, recursive: true);
+                }
+
+                Directory.Move(to, backup);
+            }
+
+            Directory.Move(from, to);
+        }
+    }
+
     public static IReadOnlyList<string> GetMergeExportEntries(string mergeOutput, bool useRomfsLite)
     {
         List<string> entries = [];
